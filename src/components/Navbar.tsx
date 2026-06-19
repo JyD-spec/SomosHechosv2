@@ -1,6 +1,7 @@
 import React from 'react'
 import { usePersonalization } from '../context/PersonalizationContext'
-import { ListMusic, PlusCircle, Sun, Moon, Search, Church } from 'lucide-react'
+import { ListMusic, PlusCircle, Sun, Moon, Search } from 'lucide-react'
+import logoHcc from '../assets/logo-de-hcc.svg'
 
 interface NavbarProps {
   searchQuery: string
@@ -44,7 +45,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => onNavigate('#/')}
               className="flex items-center gap-2 text-xl font-bold bg-gradient-to-r from-blue-600 to-lime-600 dark:from-red-400 dark:to-yellow-400 bg-clip-text text-transparent"
             >
-              <Church className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+              <img src={logoHcc} alt="HCC Logo" className="w-7 h-7 dark:invert" />
               <span className="hidden sm:inline">Hechos Comunidad Cristiana</span>
               <span className="sm:hidden">HCC</span>
             </a>
