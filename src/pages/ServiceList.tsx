@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import type { ServiceListItem } from '../types'
-import { ArrowUp, ArrowDown, Trash2, Eye, EyeOff, Loader2, Music, AlertCircle } from 'lucide-react'
+import { ArrowUp, ArrowDown, Trash2, Eye, EyeOff, Loader2, Music, AlertCircle, Maximize2 } from 'lucide-react'
 import { ChordsViewer } from '../components/ChordsViewer'
+import { FullscreenSongModal } from '../components/FullscreenSongModal'
 
 interface ServiceListProps {
   onNavigate: (route: string) => void
@@ -13,6 +14,7 @@ export const ServiceList: React.FC<ServiceListProps> = ({ onNavigate }) => {
   const [loading, setLoading] = useState(true)
   const [updatingId, setUpdatingId] = useState<number | null>(null)
   const [visibleChords, setVisibleChords] = useState<{ [key: number]: boolean }>({})
+  const [fullscreenIndex, setFullscreenIndex] = useState<number | null>(null)
 
   const fetchServiceList = async () => {
     try {
@@ -247,6 +249,16 @@ export const ServiceList: React.FC<ServiceListProps> = ({ onNavigate }) => {
                       )}
                     </button>
 
+                    {/* Fullscreen / Present */}
+                    <button
+                      onClick={() => setFullscreenIndex(index)}
+                      className="flex items-center gap-1 px-3 py-2 text-xs font-semibold rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-blue-100 dark:hover:bg-blue-950/40 hover:text-blue-700 dark:hover:text-blue-300 transition-all"
+                      title="Presentar en pantalla completa"
+                    >
+                      <Maximize2 className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">Presentar</span>
+                    </button>
+
                     {/* Remove from list */}
                     <button
                       disabled={updatingId === item.id}
@@ -284,6 +296,16 @@ export const ServiceList: React.FC<ServiceListProps> = ({ onNavigate }) => {
             Explorar canciones
           </button>
         </div>
+      )}
+
+      {/* Fullscreen Presentation Modal */}
+      {fullscreenIndex !== null && (
+        <FullscreenSongModal
+          items={items.filter(i => i.Canciones)}
+          currentIndex={fullscreenIndex}
+          onNavigate={setFullscreenIndex}
+          onClose={() => setFullscreenIndex(null)}
+        />
       )}
     </div>
   )
