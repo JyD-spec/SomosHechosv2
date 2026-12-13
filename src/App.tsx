@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { PersonalizationProvider } from './context/PersonalizationContext'
+import { AppFeedbackProvider } from './context/AppFeedbackContext'
 import { Layout } from './components/Layout'
 import { OptionsSidebar } from './components/OptionsSidebar'
 import { Home } from './pages/Home'
@@ -15,37 +16,38 @@ function AppContent() {
   useEffect(() => {
     const handleHashChange = () => {
       setCurrentRoute(window.location.hash || '#/')
+      window.scrollTo({ top: 0, behavior: 'instant' })
     }
 
     window.addEventListener('hashchange', handleHashChange)
     return () => window.removeEventListener('hashchange', handleHashChange)
   }, [])
 
-  const navigate = (route: string) => {
+  const navigate = useCallback((route: string) => {
+    if (window.location.hash === route) {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
     window.location.hash = route
-  }
+  }, [])
 
-  // Route matching and page rendering logic
   const renderPage = () => {
     const route = currentRoute
 
-    // Handle view-song route: #/view-song/:id
     if (route.startsWith('#/view-song/')) {
-      const songId = route.substring('#/view-song/'.length)
+      const songId = route.substring('#/view-song/'.length).split('?')[0]
       if (songId) {
         return <ViewSong songId={songId} onNavigate={navigate} />
       }
     }
 
-    // Handle edit-song route: #/edit-song/:id
     if (route.startsWith('#/edit-song/')) {
-      const songId = route.substring('#/edit-song/'.length)
+      const songId = route.substring('#/edit-song/'.length).split('?')[0]
       if (songId) {
         return <EditSong songId={songId} onNavigate={navigate} />
       }
     }
 
-    // Static routes
     switch (route) {
       case '#/service-list':
         return <ServiceList onNavigate={navigate} />
@@ -54,7 +56,13 @@ function AppContent() {
       case '#/':
       case '':
       default:
-        return <Home searchQuery={searchQuery} onNavigate={navigate} />
+        return (
+          <Home
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            onNavigate={navigate}
+          />
+        )
     }
   }
 
@@ -74,7 +82,9 @@ function AppContent() {
 function App() {
   return (
     <PersonalizationProvider>
-      <AppContent />
+      <AppFeedbackProvider>
+        <AppContent />
+      </AppFeedbackProvider>
     </PersonalizationProvider>
   )
 }

@@ -23,16 +23,17 @@ body {
 /* ===== CUSTOM SCROLLBAR (WebKit) ===== */
 ::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #c4b5fd;
+  background: #93c5fd;
   border-radius: 3px;
 }
 .dark ::-webkit-scrollbar-thumb {
-  background: #4c1d95;
+  background: #1e3a8a;
 }
 
 /* ===== SMOOTH SPIN FOR SETTINGS ICON ===== */
@@ -42,7 +43,7 @@ body {
 }
 
 .animate-spin-slow {
-  animation: spin-slow 6s linear infinite;
+  animation: spin-slow 8s linear infinite;
 }
 
 /* ===== RANGE INPUT STYLING ===== */
@@ -59,12 +60,68 @@ input[type="range"]::-webkit-slider-thumb {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #7c3aed;
+  background: #2563eb;
   cursor: pointer;
   border: 2px solid white;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
 }
 .dark input[type="range"]::-webkit-slider-thumb {
-  background: #a78bfa;
-  border-color: #1f2937;
+  background: #60a5fa;
+  border-color: #111827;
+}
+
+/* ===== US LETTER PRINT ENGINE ===== */
+#print-portal {
+  display: none;
+}
+
+@page {
+  size: letter portrait;
+  margin: 0.42in 0.48in;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide the interactive app and any modals/toasts when printing */
+  body > *:not(#print-portal) {
+    display: none !important;
+  }
+
+  #print-portal {
+    display: block !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  .print-letter-page {
+    width: 100% !important;
+    height: 10.12in !important;
+    max-height: 10.12in !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    background: #ffffff !important;
+  }
+
+  .print-letter-page:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
 }

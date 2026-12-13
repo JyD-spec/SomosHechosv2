@@ -1,75 +1,133 @@
-import React, { createContext, useContext, useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
+import {
+  PersonalizationContext,
+  DEFAULT_FONT_SIZE,
+  MIN_FONT_SIZE,
+  MAX_FONT_SIZE,
+  MIN_TRANSPOSE,
+  MAX_TRANSPOSE,
+  type ChordAlignment,
+  type AppTheme,
+} from './personalizationStore'
 
-export type ChordAlignment = 'left' | 'center' | 'right'
-export type AppTheme = 'light' | 'dark'
-
-interface PersonalizationContextProps {
-  fontSize: number
-  alignChords: ChordAlignment
-  transpose: number
-  theme: AppTheme
-  setFontSize: (size: number) => void
-  setAlignChords: (alignment: ChordAlignment) => void
-  setTranspose: (steps: number) => void
-  setTheme: (theme: AppTheme) => void
-  toggleTheme: () => void
+function readBoundedInt(key: string, fallback: number, min: number, max: number): number {
+  try {
+    const saved = localStorage.getItem(key)
+    if (!saved) return fallback
+    const parsed = parseInt(saved, 10)
+    if (Number.isNaN(parsed)) return fallback
+    return Math.min(max, Math.max(min, parsed))
+  } catch {
+    return fallback
+  }
 }
 
-const PersonalizationContext = createContext<PersonalizationContextProps | undefined>(undefined)
+function readAlignment(): ChordAlignment {
+  try {
+    const saved = localStorage.getItem('align_chords')
+    if (saved === 'left' || saved === 'center' || saved === 'right') {
+      return saved
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return 'left'
+}
+
+function readHighlightChords(): boolean {
+  try {
+    const saved = localStorage.getItem('highlight_chords')
+    if (saved === null) return true
+    return saved === 'true'
+  } catch {
+    return true
+  }
+}
+
+function readTheme(): AppTheme {
+  try {
+    const saved = localStorage.getItem('theme')
+    if (saved === 'light' || saved === 'dark') return saved
+  } catch {
+    // ignore storage errors
+  }
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
 
 export const PersonalizationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [fontSize, setFontSizeState] = useState<number>(() => {
-    const saved = localStorage.getItem('font_size')
-    return saved ? parseInt(saved, 10) : 18
-  })
+  const [fontSize, setFontSizeState] = useState<number>(() =>
+    readBoundedInt('font_size', DEFAULT_FONT_SIZE, MIN_FONT_SIZE, MAX_FONT_SIZE)
+  )
+  const [alignChords, setAlignChordsState] = useState<ChordAlignment>(readAlignment)
+  const [transpose, setTransposeState] = useState<number>(() =>
+    readBoundedInt('transpose', 0, MIN_TRANSPOSE, MAX_TRANSPOSE)
+  )
+  const [highlightChords, setHighlightChordsState] = useState<boolean>(readHighlightChords)
+  const [theme, setThemeState] = useState<AppTheme>(readTheme)
 
-  const [alignChords, setAlignChordsState] = useState<ChordAlignment>(() => {
-    const saved = localStorage.getItem('align_chords')
-    return (saved as ChordAlignment) || 'left'
-  })
-
-  const [transpose, setTransposeState] = useState<number>(() => {
-    const saved = localStorage.getItem('transpose')
-    return saved ? parseInt(saved, 10) : 0
-  })
-
-  const [theme, setThemeState] = useState<AppTheme>(() => {
-    const saved = localStorage.getItem('theme')
-    if (saved) return saved as AppTheme
-    // Fallback to system preference
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-  })
-
-  // Sync theme with DOM document class
   useEffect(() => {
     const root = window.document.documentElement
     root.classList.remove('light', 'dark')
     root.classList.add(theme)
-    localStorage.setItem('theme', theme)
+    try {
+      localStorage.setItem('theme', theme)
+    } catch {
+      // ignore storage errors
+    }
   }, [theme])
 
-  const setFontSize = (size: number) => {
-    setFontSizeState(size)
-    localStorage.setItem('font_size', size.toString())
-  }
+  const setFontSize = useCallback((size: number) => {
+    const bounded = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, Math.round(size)))
+    setFontSizeState(bounded)
+    try {
+      localStorage.setItem('font_size', bounded.toString())
+    } catch {
+      // ignore
+    }
+  }, [])
 
-  const setAlignChords = (alignment: ChordAlignment) => {
+  const setAlignChords = useCallback((alignment: ChordAlignment) => {
     setAlignChordsState(alignment)
-    localStorage.setItem('align_chords', alignment)
-  }
+    try {
+      localStorage.setItem('align_chords', alignment)
+    } catch {
+      // ignore
+    }
+  }, [])
 
-  const setTranspose = (steps: number) => {
-    setTransposeState(steps)
-    localStorage.setItem('transpose', steps.toString())
-  }
+  const setTranspose = useCallback((steps: number) => {
+    const bounded = Math.min(MAX_TRANSPOSE, Math.max(MIN_TRANSPOSE, Math.round(steps)))
+    setTransposeState(bounded)
+    try {
+      localStorage.setItem('transpose', bounded.toString())
+    } catch {
+      // ignore
+    }
+  }, [])
 
-  const setTheme = (newTheme: AppTheme) => {
+  const setHighlightChords = useCallback((highlight: boolean) => {
+    setHighlightChordsState(highlight)
+    try {
+      localStorage.setItem('highlight_chords', String(highlight))
+    } catch {
+      // ignore
+    }
+  }, [])
+
+  const setTheme = useCallback((newTheme: AppTheme) => {
     setThemeState(newTheme)
-  }
+  }, [])
 
-  const toggleTheme = () => {
+  const toggleTheme = useCallback(() => {
     setThemeState(prev => (prev === 'light' ? 'dark' : 'light'))
-  }
+  }, [])
+
+  const resetPreferences = useCallback(() => {
+    setFontSize(DEFAULT_FONT_SIZE)
+    setAlignChords('left')
+    setTranspose(0)
+    setHighlightChords(true)
+  }, [setFontSize, setAlignChords, setTranspose, setHighlightChords])
 
   return (
     <PersonalizationContext.Provider
@@ -78,22 +136,17 @@ export const PersonalizationProvider: React.FC<{ children: React.ReactNode }> = 
         alignChords,
         transpose,
         theme,
+        highlightChords,
         setFontSize,
         setAlignChords,
         setTranspose,
         setTheme,
         toggleTheme,
+        setHighlightChords,
+        resetPreferences,
       }}
     >
       {children}
     </PersonalizationContext.Provider>
   )
-}
-
-export const usePersonalization = () => {
-  const context = useContext(PersonalizationContext)
-  if (!context) {
-    throw new Error('usePersonalization must be used within a PersonalizationProvider')
-  }
-  return context
 }
