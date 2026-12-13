@@ -219,10 +219,6 @@ export const Home: React.FC<HomeProps> = ({ searchQuery, setSearchQuery, onNavig
         </div>
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div className="space-y-2.5">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold backdrop-blur-sm">
-              <Sparkles className="w-3.5 h-3.5" />
-              Cancionero Oficial
-            </span>
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight m-0 text-white">
               Hechos Comunidad Cristiana
             </h1>
